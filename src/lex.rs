@@ -33,9 +33,9 @@ pub enum TokenType {
 
 #[derive(Debug, Clone)]
 pub struct Token {
-    token_type: TokenType,
-    lexeme: String,
-    col: usize,
+    pub token_type: TokenType,
+    pub lexeme: String,
+    pub col: usize,
 }
 
 fn consume_while<F>(chars: &mut std::iter::Peekable<std::iter::Enumerate<std::str::Chars>>, cond: F) -> String
