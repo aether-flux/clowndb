@@ -1,13 +1,15 @@
-use std::{io::{self, Write}, thread::sleep, time::Duration};
+use std::{env, io::{self, Write}, thread::sleep, time::Duration};
 use rand::Rng;
 
 use lex::{lexer, TokenType};
 use parser::{Parser, Statement};
 use store::Store;
+use worth::determine_worth;
 
 mod lex;
 mod parser;
 mod store;
+mod worth;
 
 // CURSE HELPER: Generate random number for query process duration
 fn random_duration() -> f64 {
@@ -28,33 +30,8 @@ fn random_sleep() -> usize {
 }
 
 fn main() -> Result<(), String> {
-    // let tokens = lexer("YO GIMME * FROM USERS WHERE KEY = 4");
-    // let tokens = lexer("YO GIMME * FROM STUDENTS");
-    // let tokens = lexer("YO SHOVE INTO USERS DATA (\"FOO\", \"4\") ASAP");
-    // let tokens = lexer("YO YEET FROM STUDENTS");
-    // println!("YO YEET FROM STUDENTS;");
-    //
-    // let mut parser = Parser::new(tokens);
-    // let stmt = parser.parse()?;
-    // println!("{:#?}", stmt);
-    //
-    // let mut store = Store::new();
-    //
-    // match stmt {
-    //     Statement::Select { fields, table, condition, asap } => {
-    //         println!("{:#?}", store.get_data(condition));
-    //     }
-    //     Statement::Insert { table, key, value, asap } => {
-    //         store.insert_data(key, value);
-    //     }
-    //     Statement::Delete { table, condition, asap } => {
-    //         store.delete_data(condition, asap);
-    //         println!("{:#?}", store.get_data(None));
-    //     }
-    //     _ => {
-    //         //
-    //     }
-    // }
+    // Determine user's worth
+    let worth = determine_worth();
 
     let mut store = Store::new();
     let clown_ascii = r"
@@ -97,6 +74,12 @@ fn main() -> Result<(), String> {
     println!("\n\n");
 
     loop {
+        if !worth {
+            println!("YOUR BLOODLINE IS NOT WORTHY OF FIGHTING AGAINST THIS CURSE!");
+            println!("NEVER AGAIN SET FOOT IN HERE!!!");
+            break;
+        }
+
         print!("\nclowndb > ");
         io::stdout().flush().unwrap();
 
@@ -113,9 +96,28 @@ fn main() -> Result<(), String> {
             break;
         }
 
+        if input.eq_ignore_ascii_case("hi") {
+            println!("bro sybau and just give me your query");
+            continue;
+        }
+
         // Generate random numbers
         let duration = random_duration();
         let rows = random_rows();
+
+        // Just decide to not work if not in the mood
+        if rows < 2000.0 {
+            println!("nah this query feels too fishy");
+            continue;
+        } else if rows > 3000.0 && rows < 9000.0 {
+            println!("WARNING: hah gotcha ;)\n");
+        } else if rows > 9000.0 {
+            println!("You said: {}", input);
+            continue;
+        } else {
+            println!("ERROR: Segmentation fault (core dumped)");
+            println!("Not like I care though lol\n");
+        }
 
         // MAIN PARSING FLOW START
         // Lexer -> Tokens
